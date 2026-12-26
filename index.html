@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>SocialApp</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    :root {
+      --bg-sky: #3bc8f5; --dark: #111318; --card: #fff; --soft: #f4f8fd;
+      --muted: #7a869a; --border: #e2eaf4; --accent: #0066ff; --ok: #2ecc71; --danger: #e53935;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #5cd6fb, var(--bg-sky));
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      padding: 16px; overflow-x: hidden; color: var(--dark);
+    }
+
+    .login-screen {
+      position: fixed; inset: 0; z-index: 999;
+      background: radial-gradient(circle at top, #5cd6fb, var(--bg-sky));
+      display: flex; align-items: center; justify-content: center; padding: 24px;
+    }
+    .login-screen.hidden { display: none; }
+
+    .login-card {
+      background: #fff; border-radius: 28px; padding: 32px 24px;
+      width: 100%; max-width: 360px;
+      box-shadow: 0 30px 60px rgba(0, 40, 80, 0.35);
+      text-align: center;
+      animation: cardIn 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(30px) scale(0.94); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .login-logo {
+      width: 72px; height: 72px; border-radius: 22px;
+      background: linear-gradient(135deg, #3bc8f5, #0066ff);
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-weight: 800; font-size: 1.9rem;
+      margin: 0 auto 18px;
+      box-shadow: 0 12px 24px rgba(0, 102, 255, 0.35);
+    }
+
+    .login-card h1 { font-size: 1.35rem; font-weight: 800; margin-bottom: 6px; }
+    .login-card p { font-size: 0.82rem; color: var(--muted); margin-bottom: 22px; line-height: 1.45; }
+
+    .code-input {
+      width: 100%; padding: 16px 18px; border-radius: 14px;
+      border: 2px solid var(--border); background: var(--soft);
+      font-family: inherit; font-size: 1rem; font-weight: 700;
+      text-align: center; letter-spacing: 2px; outline: none;
+      transition: border-color 0.2s; margin-bottom: 14px;
+    }
+    .code-input:focus { border-color: var(--accent); background: #fff; }
+    .code-input.error { border-color: var(--danger); background: #ffebee; animation: shake 0.4s; }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      75% { transform: translateX(8px); }
+    }
+
+    .login-btn {
+      width: 100%; padding: 15px; border-radius: 14px; border: none;
+      background: linear-gradient(135deg, #3bc8f5, #0066ff);
+      color: #fff; font-size: 0.95rem; font-weight: 700;
+      cursor: pointer; box-shadow: 0 8px 18px rgba(0, 102, 255, 0.35);
+      transition: transform 0.15s, opacity 0.2s;
+    }
+    .login-btn:active { transform: scale(0.97); }
+    .login-btn:disabled { opacity: 0.55; }
+
+    .login-error {
+      color: var(--danger); font-size: 0.78rem; font-weight: 600;
+      margin-top: 12px; min-height: 18px;
+    }
+
+    .login-hint {
+      margin-top: 18px; padding-top: 16px;
+      border-top: 1px solid var(--border);
+      font-size: 0.72rem; color: var(--muted); line-height: 1.5;
+    }
+
+    .phone {
+      width: 100%; max-width: 390px; height: 780px;
+      background: var(--card); border-radius: 38px;
+      box-shadow: 0 30px 60px rgba(0, 40, 80, 0.35), 0 0 0 10px #111318, 0 0 0 12px #2b303a;
+      position: relative; overflow: hidden; display: flex; flex-direction: column;
+    }
+    .phone::before {
+      content: ""; position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+      width: 100px; height: 24px; background: #111318; border-radius: 20px; z-index: 50;
+    }
+    .app-bar {
+      padding: 42px 18px 12px; display: flex; align-items: center; justify-content: space-between;
+      background: #fff; border-bottom: 1px solid var(--border); flex-shrink: 0; z-index: 10;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; }
+    .brand-logo {
+      width: 34px; height: 34px; border-radius: 11px;
+      background: linear-gradient(135deg, #3bc8f5, #0066ff);
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-weight: 800; font-size: 0.9rem;
+      box-shadow: 0 4px 10px rgba(59, 200, 245, 0.45);
+    }
+    .brand-name { font-size: 1.05rem; font-weight: 800; letter-spacing: -0.3px; }
+    .app-bar-actions { display: flex; gap: 8px; }
+    .icon-circle {
+      width: 36px; height: 36px; border-radius: 50%; background: var(--soft); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+      transition: transform 0.15s; position: relative;
+    }
+    .icon-circle:active { transform: scale(0.92); }
+    .icon-circle svg { width: 18px; height: 18px; stroke: var(--dark); fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+    .screen-body {
+      flex: 1; overflow-y: auto; overflow-x: hidden; padding: 16px 16px 112px;
+      scrollbar-width: none; position: relative;
+    }
+    .screen-body::-webkit-scrollbar { display: none; }
+
+    .page-view { animation: pageTransition 0.42s cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes pageTransition {
+      0% { opacity: 0; transform: translateY(20px) scale(0.97); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .section-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .section-head h2 { font-size: 1.22rem; font-weight: 800; letter-spacing: -0.3px; }
+    .section-head span { font-size: 0.74rem; font-weight: 700; color: var(--accent); cursor: pointer; }
+
+    .post-card { background: var(--soft); border-radius: 18px; overflow: hidden; margin-bottom: 14px; border: 1px solid var(--border); transition: transform 0.2s; }
+    .post-card:active { transform: scale(0.985); }
+    .post-top { display: flex; align-items: center; gap: 10px; padding: 12px 14px; }
+    .avatar { width: 38px; height: 38px; border-radius: 50%; background: var(--dark); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 1.05rem; flex-shrink: 0; }
+    .post-meta { flex: 1; }
+    .post-meta h4 { font-size: 0.88rem; font-weight: 700; }
+    .post-meta span { font-size: 0.7rem; color: var(--muted); }
+    .saved-badge { font-size: 0.62rem; font-weight: 700; background: #eef6ff; color: var(--accent); padding: 3px 8px; border-radius: 10px; }
+    .post-media { min-height: 160px; background: linear-gradient(135deg, #a1c4fd, #c2e9fb); display: flex; align-items: center; justify-content: center; font-size: 3rem; position: relative; overflow: hidden; }
+    .post-media img { width: 100%; max-height: 240px; object-fit: cover; display: block; }
+    .post-media video { width: 100%; max-height: 240px; display: block; background: #000; }
+    .post-media audio { width: 90%; }
+    .post-actions { display: flex; align-items: center; gap: 12px; padding: 10px 14px 4px; }
+    .post-actions svg { width: 22px; height: 22px; stroke: var(--dark); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; cursor: pointer; transition: transform 0.18s; }
+    .post-actions svg:active { transform: scale(1.25); }
+    .post-actions svg.liked { fill: #ff3b5c; stroke: #ff3b5c; }
+    .like-count { margin-left: auto; font-size: 0.72rem; font-weight: 700; color: var(--muted); }
+    .download-btn { display: inline-flex; align-items: center; gap: 4px; font-size: 0.72rem; font-weight: 700; color: var(--accent); text-decoration: none; padding: 4px 8px; background: #eef6ff; border-radius: 8px; }
+    .post-caption { padding: 4px 14px 14px; font-size: 0.8rem; color: #334155; line-height: 1.45; white-space: pre-wrap; }
+
+    .story-row { display: flex; gap: 14px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 16px; scrollbar-width: none; }
+    .story-row::-webkit-scrollbar { display: none; }
+    .story-item { flex-shrink: 0; text-align: center; }
+    .story-ring { width: 60px; height: 60px; border-radius: 50%; padding: 2.5px; background: linear-gradient(135deg, #3bc8f5, #0066ff); display: flex; align-items: center; justify-content: center; }
+    .story-ring.add { background: var(--border); }
+    .story-inner { width: 100%; height: 100%; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 1.35rem; border: 2px solid #fff; }
+    .story-item p { font-size: 0.68rem; margin-top: 5px; color: var(--muted); font-weight: 600; max-width: 60px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .search-bar { display: flex; align-items: center; gap: 8px; background: var(--soft); border: 1px solid var(--border); border-radius: 14px; padding: 11px 14px; margin-bottom: 14px; }
+    .search-bar svg { width: 18px; height: 18px; stroke: var(--muted); fill: none; stroke-width: 2.2; }
+    .search-bar input { flex: 1; border: none; background: none; outline: none; font-size: 0.86rem; font-family: inherit; color: var(--dark); }
+    .explore-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .grid-item { aspect-ratio: 1 / 1; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; cursor: pointer; transition: transform 0.2s; overflow: hidden; background-size: cover; background-position: center; }
+
+    .status-box { display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: #eef6ff; border: 1px solid #cfe4f7; border-radius: 14px; margin-bottom: 14px; font-size: 0.78rem; font-weight: 600; color: #0b6b9c; }
+    .status-box .st-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 3px rgba(46, 204, 113, 0.25); flex-shrink: 0; }
+
+    .tab-switch { display: flex; gap: 6px; margin-bottom: 14px; background: var(--soft); border-radius: 12px; padding: 4px; border: 1px solid var(--border); }
+    .tab-switch button { flex: 1; padding: 8px; border-radius: 9px; border: none; background: none; font-family: inherit; font-size: 0.78rem; font-weight: 700; color: var(--muted); cursor: pointer; transition: all 0.2s; }
+    .tab-switch button.active { background: #fff; color: var(--dark); box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+
+    .upload-zone { border: 2px dashed #b8c7dc; border-radius: 20px; padding: 22px 16px; text-align: center; background: var(--soft); cursor: pointer; transition: all 0.25s; margin-bottom: 14px; }
+    .upload-zone.dragover, .upload-zone:active { border-color: var(--dark); background: #eef5fd; transform: scale(0.985); }
+    .upload-circle { width: 60px; height: 60px; border-radius: 50%; background: var(--dark); margin: 0 auto 10px; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 18px rgba(0, 0, 0, 0.25); animation: floatUpDown 1.6s ease-in-out infinite; }
+    @keyframes floatUpDown { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+    .upload-circle svg { width: 26px; height: 26px; stroke: #fff; fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+    .upload-zone h3 { font-size: 0.94rem; font-weight: 700; margin-bottom: 4px; }
+    .upload-zone p { font-size: 0.72rem; color: var(--muted); }
+
+    .caption-field { width: 100%; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--border); background: var(--soft); font-family: inherit; font-size: 0.84rem; outline: none; margin-bottom: 12px; resize: none; min-height: 60px; }
+    .caption-field:focus { border-color: var(--accent); background: #fff; }
+    .progress-box { display: none; margin-bottom: 14px; }
+    .progress-box.show { display: block; }
+    .progress-track { height: 9px; background: var(--border); border-radius: 10px; overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; border-radius: 10px; background: linear-gradient(90deg, #3bc8f5, var(--accent)); transition: width 0.2s ease; }
+    .progress-label { margin-top: 6px; font-size: 0.76rem; font-weight: 700; color: var(--accent); text-align: center; }
+    .file-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+    .file-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: var(--soft); border: 1px solid var(--border); border-radius: 12px; font-size: 0.8rem; }
+    .file-row .badge { width: 30px; height: 30px; border-radius: 8px; background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; }
+    .file-row .fname { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+    .file-row .fdel { border: none; background: none; color: var(--danger); font-size: 1rem; cursor: pointer; }
+
+    .primary-btn { width: 100%; padding: 14px; border-radius: 14px; border: none; background: linear-gradient(135deg, #3bc8f5, #0066ff); color: #fff; font-size: 0.94rem; font-weight: 700; cursor: pointer; box-shadow: 0 8px 18px rgba(0, 102, 255, 0.35); transition: transform 0.15s, opacity 0.2s; }
+    .primary-btn:active { transform: scale(0.97); }
+    .primary-btn:disabled { opacity: 0.5; }
+
+    .voice-recorder { background: var(--soft); border: 1px solid var(--border); border-radius: 16px; padding: 16px; text-align: center; margin-bottom: 14px; }
+    .voice-recorder .vr-title { font-size: 0.82rem; font-weight: 700; margin-bottom: 10px; }
+    .voice-recorder .vr-time { font-size: 1.4rem; font-weight: 800; color: var(--danger); margin-bottom: 10px; }
+    .voice-recorder .vr-btns { display: flex; gap: 10px; justify-content: center; }
+    .voice-recorder .vr-btn { width: 56px; height: 56px; border-radius: 50%; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; }
+    .vr-btn.rec { background: var(--danger); color: #fff; }
+    .vr-btn.stop { background: var(--dark); color: #fff; }
+    .vr-btn.recording { animation: pulse 1s infinite; }
+    @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(229, 57, 53, 0.6); } 50% { box-shadow: 0 0 0 12px rgba(229, 57, 53, 0); } }
+
+    .chat-box { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; min-height: 200px; max-height: 280px; overflow-y: auto; padding: 10px; background: var(--soft); border-radius: 14px; border: 1px solid var(--border); }
+    .chat-msg { max-width: 78%; padding: 9px 13px; border-radius: 16px; font-size: 0.82rem; line-height: 1.4; word-wrap: break-word; }
+    .chat-msg.me { align-self: flex-end; background: linear-gradient(135deg, #3bc8f5, #0066ff); color: #fff; border-bottom-right-radius: 4px; }
+    .chat-msg.them { align-self: flex-start; background: #fff; color: var(--dark); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
+    .chat-msg.encrypted { border: 1.5px dashed var(--ok); }
+    .chat-input-row { display: flex; gap: 8px; }
+    .chat-input-row input { flex: 1; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--border); background: var(--soft); font-family: inherit; font-size: 0.85rem; outline: none; }
+    .chat-send { padding: 0 18px; border-radius: 14px; border: none; background: var(--accent); color: #fff; font-weight: 700; cursor: pointer; }
+
+    .friends-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 14px; }
+    .friend-card { background: var(--soft); border: 1px solid var(--border); border-radius: 18px; padding: 16px 12px; text-align: center; }
+    .friend-avatar { width: 54px; height: 54px; border-radius: 50%; background: var(--dark); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; margin: 0 auto 8px; }
+    .friend-card h4 { font-size: 0.84rem; font-weight: 700; margin-bottom: 2px; }
+    .friend-card p { font-size: 0.68rem; color: var(--muted); }
+
+    .setting-list { display: flex; flex-direction: column; gap: 10px; }
+    .setting-row { display: flex; align-items: center; gap: 12px; padding: 13px 14px; background: var(--soft); border: 1px solid var(--border); border-radius: 14px; }
+    .setting-row .s-icon { width: 38px; height: 38px; border-radius: 10px; background: var(--dark); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 1.05rem; flex-shrink: 0; }
+    .setting-row .s-text { flex: 1; }
+    .setting-row h4 { font-size: 0.86rem; font-weight: 700; }
+    .setting-row p { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+
+    .logout-btn { width: 100%; padding: 13px; border-radius: 14px; border: 1.5px solid var(--danger); background: #fff; color: var(--danger); font-size: 0.88rem; font-weight: 700; cursor: pointer; margin-top: 6px; }
+
+    .bottom-nav-wrap { position: absolute; left: 12px; right: 12px; bottom: 14px; height: 72px; z-index: 30; }
+    .bottom-nav-bg { position: absolute; inset: 0; background: var(--dark); border-radius: 18px; box-shadow: 0 12px 26px rgba(0, 0, 0, 0.35); }
+    .notch-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+    .nav-items { position: relative; z-index: 4; height: 100%; display: flex; align-items: center; justify-content: space-around; padding: 0 2px; }
+    .nav-btn { flex: 1; height: 100%; background: none; border: none; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: #cfd6e2; font-size: 0.56rem; font-weight: 600; }
+    .nav-btn svg { width: 21px; height: 21px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: opacity 0.25s; }
+    .nav-btn.active svg, .nav-btn.active span { opacity: 0; }
+
+    .floating-bubble { position: absolute; top: -36px; left: 0; width: 68px; height: 68px; border-radius: 50%; background: #fff; box-shadow: 0 8px 18px rgba(0, 40, 80, 0.3), 0 0 0 5px var(--bg-sky) inset; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; z-index: 15; pointer-events: none; transition: left 0.48s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .floating-bubble svg { width: 21px; height: 21px; stroke: var(--dark); fill: none; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+    .floating-bubble span { font-size: 0.52rem; font-weight: 800; color: var(--dark); }
+    .floating-bubble.pop { animation: bubblePop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    @keyframes bubblePop { 0% { transform: scale(1); } 45% { transform: scale(1.16); } 100% { transform: scale(1); } }
+
+    .toast { position: absolute; bottom: 98px; left: 50%; transform: translateX(-50%) translateY(18px); background: var(--dark); color: #fff; padding: 10px 20px; border-radius: 22px; font-size: 0.76rem; opacity: 0; pointer-events: none; transition: opacity 0.25s, transform 0.25s; z-index: 60; white-space: nowrap; box-shadow: 0 8px 20px rgba(0,0,0,0.3); max-width: 90%; text-align: center; }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Admin Panel CSS */
+    .config-box { background: #fff; border: 1.5px solid var(--accent); border-radius: 16px; padding: 14px; margin-bottom: 14px; }
+    .config-box h3 { font-size: 0.86rem; font-weight: 800; color: var(--accent); margin-bottom: 8px; }
+    .config-box .ok-info { font-size: 0.7rem; color: var(--ok); font-weight: 700; margin-bottom: 10px; }
+    .config-box input { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--soft); font-family: inherit; font-size: 0.78rem; margin-bottom: 8px; outline: none; }
+    .config-box input:focus { border-color: var(--accent); background: #fff; }
+    .config-box button { width: 100%; padding: 11px; border-radius: 10px; border: none; background: var(--accent); color: #fff; font-weight: 700; font-size: 0.82rem; cursor: pointer; }
+    .switch { position: relative; width: 44px; height: 24px; background: #cbd5e1; border-radius: 20px; cursor: pointer; transition: background 0.25s; flex-shrink: 0; }
+    .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1); box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2); }
+    .switch.on { background: #3bc8f5; }
+    .switch.on::after { transform: translateX(20px); }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN SCREEN -->
+  <div class="login-screen" id="loginScreen">
+    <div class="login-card">
+      <div class="login-logo">S</div>
+      <h1>SocialApp</h1>
+      <p>ဖိတ်ထားသော သူငယ်ချင်းများသာ အသုံးပြုနိုင်ပါသည်။<br>သင့် Invite Code ကို ထည့်ပါ။</p>
+      <input type="text" class="code-input" id="inviteCodeInput" placeholder="INVITE CODE" autocomplete="off" />
+      <button class="login-btn" id="loginBtn" onclick="verifyInviteCode()">Enter App</button>
+      <div class="login-error" id="loginError"></div>
+      <div class="login-hint">🔒 Invite Code မရှိပါက ပိုင်ရှင်ကို ဆက်သွယ်ပါ</div>
+    </div>
+  </div>
+
+  <!-- PHONE APP -->
+  <div class="phone" id="phoneApp" style="display:none;">
+    <header class="app-bar">
+      <div class="brand">
+        <div class="brand-logo">S</div>
+        <div class="brand-name">SocialApp</div>
+      </div>
+      <div class="app-bar-actions">
+        <div class="icon-circle" onclick="refreshPosts()">
+          <svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        </div>
+        <div class="icon-circle" onclick="switchToSetting()">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </div>
+      </div>
+    </header>
+    <main class="screen-body" id="pageContainer"></main>
+    <div class="bottom-nav-wrap">
+      <div class="bottom-nav-bg"></div>
+      <svg class="notch-svg" viewBox="0 0 360 72" preserveAspectRatio="none">
+        <path id="notchPath" fill="#ffffff" d="" />
+      </svg>
+      <div class="floating-bubble" id="floatingBubble">
+        <svg id="bubbleIcon" viewBox="0 0 24 24"></svg>
+        <span id="bubbleLabel">Home</span>
+      </div>
+      <div class="nav-items">
+        <button class="nav-btn active" data-key="home"><svg viewBox="0 0 24 24"><path d="M3 10l9-7 9 7v10a2 2 0 0 1-2 2h-4v-7H9v7H5a2 2 0 0 1-2-2z"/></svg><span>Home</span></button>
+        <button class="nav-btn" data-key="public"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span>Public</span></button>
+        <button class="nav-btn" data-key="upload"><svg viewBox="0 0 24 24"><path d="M12 19V5"/><polyline points="5 12 12 5 19 12"/></svg><span>Upload</span></button>
+        <button class="nav-btn" data-key="friends"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span>Friends</span></button>
+        <button class="nav-btn" data-key="setting"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>Setting</span></button>
+      </div>
+    </div>
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <script>
+    /* =========================================================
+       CONFIG
+       ========================================================= */
+    const API_BASE = 'https://my-social.composerkozee.workers.dev/tg';
+    const DEFAULT_SPACE_ID = '-1006085194338';
+    const STORAGE_KEY = 'app_cloud_config_v3';
+
+    let cloudConfig = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || {
+      spaceId: DEFAULT_SPACE_ID,
+      encryptChat: false,
+      encryptionKey: '',
+      accessCode: '',
+      adminKey: ''
+    };
+    if (cloudConfig.adminKey === undefined) cloudConfig.adminKey = '';
+    if (!cloudConfig.spaceId) cloudConfig.spaceId = DEFAULT_SPACE_ID;
+
+    function saveCloudConfig() { localStorage.setItem(STORAGE_KEY, JSON.stringify(cloudConfig)); }
+    saveCloudConfig();
+
+    let selectedFiles = [];
+    let savedPosts = [];
+    let chatMessages = [];
+    let mediaRecorder = null;
+    let recordedChunks = [];
+    let recordTimer = null;
+    let recordSeconds = 0;
+    let lastVoiceBlob = null;
+
+    const pageContainer = document.getElementById('pageContainer');
+    const navBtns = document.querySelectorAll('.nav-btn');
+    const floatingBubble = document.getElementById('floatingBubble');
+    const bubbleIcon = document.getElementById('bubbleIcon');
+    const bubbleLabel = document.getElementById('bubbleLabel');
+    const notchPath = document.getElementById('notchPath');
+    const toast = document.getElementById('toast');
+
+    function isCloudReady() { return cloudConfig.spaceId && cloudConfig.spaceId.trim() !== ''; }
+
+    /* =========================================================
+       LOGIN / ACCESS CODE
+       ========================================================= */
+    async function verifyInviteCode() {
+		  const input = document.getElementById('inviteCodeInput');
+		  const btn = document.getElementById('loginBtn');
+		  const err = document.getElementById('loginError');
+		  const code = input.value.trim();
+		
+		  if (!code) {
+		    err.textContent = '⚠️ Code ထည့်ပါ';
+		    input.classList.add('error');
+		    setTimeout(() => input.classList.remove('error'), 500);
+		    return;
+		  }
+		
+		  btn.disabled = true;
+		  btn.textContent = 'Checking...';
+		  err.textContent = '';
+		
+		  try {
+		    // ✅ Query param + Header နှစ်မျိုးလုံး ပို့သည်
+		    const res = await fetch(`${API_BASE}/verify?code=${encodeURIComponent(code)}`, {
+		      method: 'GET',
+		      headers: { 'X-Access-Code': code }
+		    });
+		    const data = await res.json();
+		
+		    if (data.ok) {
+		      cloudConfig.accessCode = code;
+		      saveCloudConfig();
+		      enterApp();
+		    } else {
+		      err.textContent = data.error === 'Invalid code'
+		        ? '❌ Code မှားနေပါသည်'
+		        : '❌ ' + (data.error || 'Access denied');
+		      input.classList.add('error');
+		      setTimeout(() => input.classList.remove('error'), 600);
+		      if (navigator.vibrate) navigator.vibrate([60, 40, 60]);
+		    }
+		  } catch (e) {
+		    console.error('Verify error:', e);
+		    err.textContent = '❌ Connection error — ' + e.message;
+		  }
+		
+		  btn.disabled = false;
+		  btn.textContent = 'Enter App';
+		}
+    function enterApp() {
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('phoneApp').style.display = 'flex';
+      const first = document.querySelector('.nav-btn.active');
+      switchTab('home', first);
+      setTimeout(async () => {
+        try {
+          savedPosts = await cloudGetPosts();
+          const a = document.querySelector('.nav-btn.active');
+          if (a) switchTab(a.dataset.key, a, true);
+        } catch (e) {}
+      }, 300);
+    }
+
+    function logoutApp() {
+      if (!confirm('Logout လုပ်မှာလား? Invite Code ပြန်ထည့်ရပါမယ်။')) return;
+      cloudConfig.accessCode = '';
+      saveCloudConfig();
+      document.getElementById('phoneApp').style.display = 'none';
+      document.getElementById('loginScreen').classList.remove('hidden');
+      document.getElementById('inviteCodeInput').value = '';
+      document.getElementById('loginError').textContent = '';
+    }
+
+    /* =========================================================
+       API
+       ========================================================= */
+    async function apiFetch(path, options = {}) {
+      const headers = { ...(options.headers || {}) };
+      headers['X-Access-Code'] = cloudConfig.accessCode || '';
+      return fetch(`${API_BASE}${path}`, { ...options, headers });
+    }
+
+    async function cloudSendText(text) {
+      const res = await apiFetch('/sendMessage', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ chat_id: cloudConfig.spaceId, text, parse_mode: 'HTML' })
+      });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.description || 'Cloud Error');
+      return data.result;
+    }
+
+    async function cloudSendFile(file, caption, kind = 'auto') {
+      const form = new FormData();
+      form.append('chat_id', cloudConfig.spaceId);
+      if (caption) { form.append('caption', caption); form.append('parse_mode', 'HTML'); }
+
+      let method = 'sendDocument', field = 'document';
+      const t = (file.type || '').toLowerCase();
+      const name = (file.name || '').toLowerCase();
+
+      if (kind === 'voice') { method = 'sendVoice'; field = 'voice'; }
+      else if (kind === 'audio' || t.startsWith('audio/') || name.endsWith('.mp3') || name.endsWith('.m4a') || name.endsWith('.wav')) {
+        method = 'sendAudio'; field = 'audio';
+      } else if (t.startsWith('image/')) { method = 'sendPhoto'; field = 'photo'; }
+      else if (t.startsWith('video/')) { method = 'sendVideo'; field = 'video'; }
+
+      form.append(field, file, file.name || 'file');
+      const res = await apiFetch(`/${method}`, { method: 'POST', body: form });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.description || 'Upload Error');
+      return data.result;
+    }
+
+    async function cloudSyncPosts() {
+      const res = await apiFetch('/sync');
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || 'Sync error');
+      return data.posts || [];
+    }
+
+    async function cloudGetPosts() {
+      const res = await apiFetch('/posts');
+      const data = await res.json();
+      return data.posts || [];
+    }
+
+    /* =========================================================
+       PAGES (✅ setting ပြီးတာနဲ့ `};` နဲ့ ပိတ်ထားသည်)
+       ========================================================= */
+    const pages = {
+      home: () => `
+        <div class="page-view">
+          <div class="section-head"><h2>Home</h2><span onclick="refreshPosts()">Refresh ↻</span></div>
+          <div class="story-row">
+            <div class="story-item"><div class="story-ring add"><div class="story-inner">＋</div></div><p>Your story</p></div>
+            <div class="story-item"><div class="story-ring"><div class="story-inner">😎</div></div><p>alex_99</p></div>
+            <div class="story-item"><div class="story-ring"><div class="story-inner">🌸</div></div><p>maya_art</p></div>
+          </div>
+          ${savedPosts.length === 0
+            ? `<div class="post-card"><div class="post-top"><div class="avatar">☁️</div><div class="post-meta"><h4>Cloud Storage</h4><span>Not synced</span></div><span class="saved-badge">Cloud</span></div><div class="post-media">🏞️</div><div class="post-caption">Refresh ↻ နှိပ်ပါ။</div></div>`
+            : savedPosts.slice().reverse().map(p => renderPost(p)).join('')}
+        </div>
+      `,
+      public: () => `
+        <div class="page-view">
+          <div class="section-head"><h2>Public</h2><span onclick="refreshPosts()">Sync</span></div>
+          <div class="search-bar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input type="text" placeholder="Search posts..." oninput="filterPublic(this.value)" /></div>
+          <div class="explore-grid" id="publicGrid">${renderPublicGrid(savedPosts)}</div>
+        </div>
+      `,
+      upload: () => `
+        <div class="page-view">
+          <div class="section-head"><h2>Upload</h2><span>Cloud</span></div>
+          <div class="status-box"><span class="st-dot"></span>☁️ Cloud Storage ချိတ်ဆက်ထားသည်</div>
+          <div class="tab-switch">
+            <button class="active" id="tabFile" onclick="switchUploadTab('file')">📁 File / Audio</button>
+            <button id="tabText" onclick="switchUploadTab('text')">📝 Text</button>
+            <button id="tabVoice" onclick="switchUploadTab('voice')">🎤 Voice</button>
+          </div>
+          <div id="uploadFilePanel">
+            <div class="upload-zone" id="uploadZone"><div class="upload-circle"><svg viewBox="0 0 24 24"><path d="M12 19V5"/><polyline points="5 12 12 5 19 12"/></svg></div><h3>Tap to Upload File</h3><p>ပုံ / ဗီဒီယို / MP3 / ဖိုင်</p></div>
+            <textarea class="caption-field" id="captionInput" placeholder="Caption ရေးပါ (optional)..."></textarea>
+            <div class="progress-box" id="progressBox"><div class="progress-track"><div class="progress-fill" id="progressFill"></div></div><div class="progress-label" id="progressLabel">Uploading 0%</div></div>
+            <div class="file-list" id="fileList"></div>
+            <button class="primary-btn" id="uploadActionBtn">Upload to Cloud</button>
+            <input type="file" id="fileInput" hidden multiple accept="image/*,video/*,audio/*,.mp3,.wav,.m4a,.pdf,.doc,.docx,.txt,.zip">
+          </div>
+          <div id="uploadTextPanel" style="display:none;">
+            <textarea class="caption-field" id="textPostInput" placeholder="Post ရေးပါ..." style="min-height:120px;"></textarea>
+            <button class="primary-btn" id="textPostBtn">Post as Text</button>
+          </div>
+          <div id="uploadVoicePanel" style="display:none;">
+            <div class="voice-recorder"><div class="vr-title">🎤 Voice Message</div><div class="vr-time" id="vrTime">00:00</div><div class="vr-btns"><button class="vr-btn rec" id="vrRecordBtn" onclick="toggleRecording()">●</button><button class="vr-btn stop" onclick="stopRecordingAndUpload()">■</button></div><div style="font-size:0.72rem; color:var(--muted); margin-top:10px;" id="vrStatus">Ready to record</div></div>
+          </div>
+        </div>
+      `,
+      friends: () => `
+        <div class="page-view">
+          <div class="section-head"><h2>Friends & Chat</h2><span>${cloudConfig.encryptChat ? '🔒 Encrypted' : ''}</span></div>
+          <div class="friends-grid">
+            <div class="friend-card"><div class="friend-avatar">👩</div><h4>Su Su</h4><p>Online</p></div>
+            <div class="friend-card"><div class="friend-avatar" style="background:#3bc8f5;">👨</div><h4>Kyaw Kyaw</h4><p>2m ago</p></div>
+            <div class="friend-card"><div class="friend-avatar" style="background:#ff6b6b;">🌸</div><h4>Maya</h4><p>Online</p></div>
+            <div class="friend-card"><div class="friend-avatar" style="background:#9b59b6;">🎧</div><h4>John</h4><p>1h ago</p></div>
+          </div>
+          <div class="section-head" style="margin-top:6px;"><h2 style="font-size:1rem;">Messages</h2><span onclick="toggleEncryptChat()">${cloudConfig.encryptChat ? '🔒 ON' : '🔓 OFF'}</span></div>
+          <div class="chat-box" id="chatBox">${chatMessages.length === 0 ? `<div style="text-align:center; color:var(--muted); font-size:0.78rem; padding:20px;">💬 စာတစ်ခု ပို့ကြည့်ပါ</div>` : chatMessages.map(m => `<div class="chat-msg ${m.me ? 'me' : 'them'} ${m.encrypted ? 'encrypted' : ''}">${m.encrypted ? '🔒 ' : ''}${m.text}</div>`).join('')}</div>
+          <div class="chat-input-row"><input type="text" id="chatInput" placeholder="${cloudConfig.encryptChat ? '🔒 Encrypted message...' : 'Message...'}" /><button class="chat-send" onclick="sendChatMessage()">Send</button></div>
+        </div>
+      `,
+      setting: () => `
+        <div class="page-view">
+          <div class="section-head"><h2>Setting</h2><span>v2.0</span></div>
+          <div class="setting-list">
+            <div class="setting-row">
+              <div class="s-icon">🔒</div>
+              <div class="s-text"><h4>Encrypt Chat</h4><p>AES-GCM ဖြင့် ကာကွယ်</p></div>
+              <div class="switch ${cloudConfig.encryptChat ? 'on' : ''}" onclick="toggleEncryptChat()"></div>
+            </div>
+            <div class="setting-row" onclick="setEncryptionKey()">
+              <div class="s-icon" style="background:#ff6b6b;">🔑</div>
+              <div class="s-text"><h4>Encryption Key</h4><p>${cloudConfig.encryptionKey ? '✅ Set' : 'Not set'}</p></div>
+              <div style="font-size:1rem; color:var(--muted); font-weight:700;">›</div>
+            </div>
+            <div class="setting-row" onclick="refreshPosts()">
+              <div class="s-icon" style="background:#2ecc71;">🔄</div>
+              <div class="s-text"><h4>Sync Posts</h4><p>Cloud မှ ဆွဲယူရန်</p></div>
+              <div style="font-size:1rem; color:var(--muted); font-weight:700;">›</div>
+            </div>
+
+            <div class="setting-row" onclick="toggleAdminPanel()">
+              <div class="s-icon" style="background:#9b59b6;">👑</div>
+              <div class="s-text"><h4>Admin Panel</h4><p>Code များ ဖန်တီး / စီမံ</p></div>
+              <div style="font-size:1rem; color:var(--muted); font-weight:700;" id="adminArrow">›</div>
+            </div>
+          </div>
+
+          <div id="adminPanel" style="display:none; margin-top:14px;">
+            <div class="config-box">
+              <h3>👑 Admin Panel</h3>
+              <div class="ok-info">Admin Key ထည့်ပြီး Code များ စီမံပါ</div>
+              <input id="adminKeyInput" type="password" placeholder="Admin Key" value="${cloudConfig.adminKey || ''}" />
+              <button onclick="saveAdminKey()" style="margin-bottom:8px;">Save Admin Key</button>
+              <button onclick="loadAdminCodes()" style="background:#2ecc71; margin-bottom:8px;">Load Codes</button>
+
+              <div style="display:flex; gap:8px; margin-bottom:8px;">
+                <input id="genLength" type="number" placeholder="Length" value="8" style="flex:1;" />
+                <input id="genDays" type="number" placeholder="Days (0=never)" value="0" style="flex:1;" />
+              </div>
+              <input id="genNote" placeholder="Note (optional)" />
+              <button onclick="generateCode()" style="background:#9b59b6;">➕ Generate New Code</button>
+            </div>
+
+            <div id="codesList" style="margin-top:12px;"></div>
+          </div>
+
+          <div class="setting-row" onclick="showToast('ℹ️ SocialApp v2.0')" style="margin-top:10px;">
+            <div class="s-icon">ℹ️</div>
+            <div class="s-text"><h4>About App</h4><p>Version 2.0.0</p></div>
+            <div style="font-size:1rem; color:var(--muted); font-weight:700;">›</div>
+          </div>
+
+          <button class="logout-btn" onclick="logoutApp()">🚪 Logout</button>
+        </div>
+      `
+    };
+
+    function renderPost(p) {
+  let mediaHtml = '';
+  const fullUrl = p.mediaUrl
+    ? API_BASE + p.mediaUrl + `?code=${encodeURIComponent(cloudConfig.accessCode)}`
+    : null;
+
+  if (p.fileType === 'photo' && fullUrl) mediaHtml = `<img src="${fullUrl}" onerror="this.parentElement.innerHTML='🖼️'"/>`;
+  else if (p.fileType === 'video' && fullUrl) mediaHtml = `<video src="${fullUrl}" controls playsinline></video>`;
+  else if ((p.fileType === 'audio' || p.fileType === 'voice') && fullUrl) mediaHtml = `<audio src="${fullUrl}" controls></audio>`;
+  else if (p.fileType === 'document' && fullUrl) mediaHtml = `<div style="padding:20px; text-align:center;"><div style="font-size:2.5rem;">📄</div><div style="font-size:0.78rem; color:#334155; margin-top:6px;">${p.fileName || 'File'}</div></div>`;
+  else mediaHtml = `<div style="padding:20px; font-size:1.6rem;">📝</div>`;
+
+  const downloadHtml = fullUrl ? `<a class="download-btn" href="${fullUrl}" download="${p.fileName || 'file'}" target="_blank">⬇ Download</a>` : '';
+
+  return `<div class="post-card">
+    <div class="post-top"><div class="avatar" style="background:#3bc8f5;">☁️</div><div class="post-meta"><h4>${p.chatTitle || 'Cloud Storage'}</h4><span>${new Date(p.date * 1000).toLocaleString()}</span></div><span class="saved-badge">Saved</span></div>
+    <div class="post-media" style="${p.fileType === 'text' ? 'min-height:auto;' : ''}">${mediaHtml}</div>
+    <div class="post-actions">
+      <svg viewBox="0 0 24 24" onclick="toggleLike(this)"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      ${downloadHtml}
+      <span class="like-count">#${p.id}</span>
+    </div>
+    ${p.text ? `<div class="post-caption">${p.text}</div>` : ''}
+  </div>`;
+}
+
+function renderPublicGrid(posts) {
+  if (posts.length === 0) return ['🌅','🌊','🌿','🌸','🏔️','🎨','🐦','🌺','🌙'].map(e => `<div class="grid-item" style="background:linear-gradient(135deg,#a1c4fd,#c2e9fb);">${e}</div>`).join('');
+  return posts.map(p => {
+    const fullUrl = p.mediaUrl
+      ? API_BASE + p.mediaUrl + `?code=${encodeURIComponent(cloudConfig.accessCode)}`
+      : null;
+    if (fullUrl && p.fileType === 'photo') return `<div class="grid-item" style="background-image:url('${fullUrl}')"></div>`;
+    if (fullUrl && p.fileType === 'video') return `<div class="grid-item" style="background:linear-gradient(135deg,#a1c4fd,#c2e9fb);">▶️</div>`;
+    return `<div class="grid-item" style="background:linear-gradient(135deg,#a1c4fd,#c2e9fb);">${p.emoji}</div>`;
+  }).join('');
+}
+
+    function switchUploadTab(tab) {
+      document.getElementById('uploadFilePanel').style.display = tab === 'file' ? 'block' : 'none';
+      document.getElementById('uploadTextPanel').style.display = tab === 'text' ? 'block' : 'none';
+      document.getElementById('uploadVoicePanel').style.display = tab === 'voice' ? 'block' : 'none';
+      document.getElementById('tabFile').classList.toggle('active', tab === 'file');
+      document.getElementById('tabText').classList.toggle('active', tab === 'text');
+      document.getElementById('tabVoice').classList.toggle('active', tab === 'voice');
+    }
+
+    /* =========================================================
+       UPLOAD
+       ========================================================= */
+    function bindUploadEvents() {
+      const uploadZone = document.getElementById('uploadZone');
+      const fileInput = document.getElementById('fileInput');
+      const fileList = document.getElementById('fileList');
+      const uploadActionBtn = document.getElementById('uploadActionBtn');
+      const textPostBtn = document.getElementById('textPostBtn');
+      const progressBox = document.getElementById('progressBox');
+      const progressFill = document.getElementById('progressFill');
+      const progressLabel = document.getElementById('progressLabel');
+      const captionInput = document.getElementById('captionInput');
+      const textPostInput = document.getElementById('textPostInput');
+
+      if (uploadZone) {
+        uploadZone.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', e => { addFiles(e.target.files, fileList); fileInput.value = ''; });
+      }
+
+      if (uploadActionBtn) {
+        uploadActionBtn.addEventListener('click', async () => {
+          if (selectedFiles.length === 0) { showToast('⚠️ ဖိုင်အရင်ရွေးပါ'); return; }
+          uploadActionBtn.disabled = true;
+          progressBox.classList.add('show');
+          progressFill.style.width = '0%';
+          const caption = captionInput ? captionInput.value.trim() : '';
+          let successCount = 0;
+
+          for (let i = 0; i < selectedFiles.length; i++) {
+            const file = selectedFiles[i];
+            try {
+              progressLabel.textContent = `Uploading ${i + 1}/${selectedFiles.length}: ${file.name}`;
+              progressFill.style.width = `${(i / selectedFiles.length) * 100}%`;
+              const fullCaption = caption ? `<b>📤 New Post</b>\n${caption}` : `<b>📤 ${file.name}</b>`;
+              await cloudSendFile(file, fullCaption);
+              successCount++;
+              progressFill.style.width = `${((i + 1) / selectedFiles.length) * 100}%`;
+            } catch (err) { showToast('❌ ' + err.message); }
+          }
+
+          progressLabel.textContent = `✅ ${successCount}/${selectedFiles.length} Uploaded`;
+          selectedFiles = []; fileList.innerHTML = '';
+          if (captionInput) captionInput.value = '';
+          setTimeout(async () => {
+            progressBox.classList.remove('show');
+            uploadActionBtn.disabled = false;
+            await refreshPosts();
+            showToast('✅ Cloud သို့ သိမ်းဆည်းပြီးပါပြီ');
+          }, 900);
+        });
+      }
+
+      if (textPostBtn) {
+        textPostBtn.addEventListener('click', async () => {
+          const txt = textPostInput.value.trim();
+          if (!txt) { showToast('⚠️ စာသားရေးပါ'); return; }
+          textPostBtn.disabled = true; textPostBtn.textContent = 'Posting...';
+          try {
+            await cloudSendText(`<b>📝 Post</b>\n\n${txt}`);
+            textPostInput.value = '';
+            showToast('✅ Post တင်ပြီးပါပြီ');
+            await refreshPosts();
+          } catch (e) { showToast('❌ ' + e.message); }
+          textPostBtn.disabled = false; textPostBtn.textContent = 'Post as Text';
+        });
+      }
+    }
+
+    function addFiles(files, fileListEl) {
+      selectedFiles = [...selectedFiles, ...files];
+      renderFileList(fileListEl);
+    }
+
+    function renderFileList(fileListEl) {
+      if (!fileListEl) return;
+      fileListEl.innerHTML = '';
+      selectedFiles.forEach((file, i) => {
+        const isAudio = (file.type || '').startsWith('audio/') || /\.(mp3|wav|m4a)$/i.test(file.name);
+        const icon = isAudio ? '🎵' : (file.type || '').startsWith('image/') ? '🖼️' : (file.type || '').startsWith('video/') ? '🎬' : '📄';
+        const row = document.createElement('div');
+        row.className = 'file-row';
+        row.innerHTML = `<div class="badge">${icon}</div><div class="fname">${file.name}</div><button class="fdel" data-i="${i}">✕</button>`;
+        fileListEl.appendChild(row);
+      });
+      fileListEl.querySelectorAll('.fdel').forEach(b => {
+        b.addEventListener('click', () => {
+          selectedFiles.splice(Number(b.dataset.i), 1);
+          renderFileList(fileListEl);
+        });
+      });
+    }
+
+    /* =========================================================
+       VOICE
+       ========================================================= */
+    async function toggleRecording() {
+      const btn = document.getElementById('vrRecordBtn');
+      const status = document.getElementById('vrStatus');
+      const timeEl = document.getElementById('vrTime');
+      if (mediaRecorder && mediaRecorder.state === 'recording') { mediaRecorder.stop(); return; }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        recordedChunks = [];
+        mediaRecorder = new MediaRecorder(stream, { mimeType: 'audio/webm' });
+        mediaRecorder.ondataavailable = e => { if (e.data.size > 0) recordedChunks.push(e.data); };
+        mediaRecorder.onstop = () => {
+          const blob = new Blob(recordedChunks, { type: 'audio/webm' });
+          lastVoiceBlob = blob;
+          stream.getTracks().forEach(t => t.stop());
+          clearInterval(recordTimer);
+          btn.classList.remove('recording');
+          status.textContent = 'Uploading...';
+          uploadVoiceBlob(blob);
+        };
+        mediaRecorder.start();
+        recordSeconds = 0; timeEl.textContent = '00:00';
+        btn.classList.add('recording'); status.textContent = '🔴 Recording...';
+        recordTimer = setInterval(() => {
+          recordSeconds++;
+          const m = String(Math.floor(recordSeconds / 60)).padStart(2, '0');
+          const s = String(recordSeconds % 60).padStart(2, '0');
+          timeEl.textContent = `${m}:${s}`;
+          if (recordSeconds >= 60) mediaRecorder.stop();
+        }, 1000);
+      } catch (e) { showToast('❌ Microphone error'); }
+    }
+
+    function stopRecordingAndUpload() {
+      if (mediaRecorder && mediaRecorder.state === 'recording') mediaRecorder.stop();
+    }
+
+    async function uploadVoiceBlob(blob) {
+      try {
+        const file = new File([blob], 'voice.ogg', { type: 'audio/ogg' });
+        await cloudSendFile(file, '<b>🎤 Voice Message</b>', 'voice');
+        showToast('✅ Voice message ပို့ပြီးပါပြီ');
+        lastVoiceBlob = null;
+        await refreshPosts();
+      } catch (e) { showToast('❌ ' + e.message); }
+    }
+
+    /* =========================================================
+       ENCRYPTION
+       ========================================================= */
+    async function getCryptoKey(passphrase) {
+      const enc = new TextEncoder();
+      const keyMaterial = await crypto.subtle.importKey('raw', enc.encode(passphrase), { name: 'PBKDF2' }, false, ['deriveKey']);
+      return crypto.subtle.deriveKey(
+        { name: 'PBKDF2', salt: enc.encode('socialapp-salt'), iterations: 100000, hash: 'SHA-256' },
+        keyMaterial, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']
+      );
+    }
+
+    async function encryptText(plain, passphrase) {
+      const enc = new TextEncoder();
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const key = await getCryptoKey(passphrase);
+      const cipher = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(plain));
+      const combined = new Uint8Array(iv.length + cipher.byteLength);
+      combined.set(iv, 0); combined.set(new Uint8Array(cipher), iv.length);
+      return btoa(String.fromCharCode(...combined));
+    }
+
+    function toggleEncryptChat() {
+      cloudConfig.encryptChat = !cloudConfig.encryptChat;
+      saveCloudConfig();
+      showToast(cloudConfig.encryptChat ? '🔒 Encrypt Chat ON' : '🔓 Encrypt Chat OFF');
+      const active = document.querySelector('.nav-btn.active');
+      if (active) switchTab(active.dataset.key, active, true);
+    }
+
+    function setEncryptionKey() {
+      const key = prompt('Encryption Key (စကားဝှက်) ထည့်ပါ:');
+      if (key && key.length >= 4) {
+        cloudConfig.encryptionKey = key;
+        saveCloudConfig();
+        showToast('🔑 Key သိမ်းပြီးပါပြီ');
+      } else if (key) showToast('⚠️ အနည်းဆုံး ၄ လုံး');
+    }
+
+    async function sendChatMessage() {
+      const input = document.getElementById('chatInput');
+      const text = input.value.trim();
+      if (!text) return;
+      let finalText = text, encrypted = false;
+      if (cloudConfig.encryptChat) {
+        if (!cloudConfig.encryptionKey) { showToast('⚠️ Encryption Key သတ်မှတ်ပါ'); return; }
+        finalText = await encryptText(text, cloudConfig.encryptionKey);
+        encrypted = true;
+      }
+      chatMessages.push({ text: encrypted ? text : finalText, me: true, encrypted });
+      input.value = '';
+      renderChatBox();
+      try {
+        await cloudSendText(encrypted ? `<b>🔒 Encrypted</b>\n<code>${finalText}</code>` : `<b>💬 Message</b>\n${finalText}`);
+        setTimeout(() => {
+          chatMessages.push({ text: encrypted ? '(Encrypted reply)' : '👍 Got it!', me: false, encrypted });
+          renderChatBox();
+        }, 1200);
+      } catch (e) { showToast('❌ ' + e.message); }
+    }
+
+    function renderChatBox() {
+      const box = document.getElementById('chatBox');
+      if (!box) return;
+      box.innerHTML = chatMessages.length === 0
+        ? `<div style="text-align:center; color:var(--muted); font-size:0.78rem; padding:20px;">💬 စာတစ်ခု ပို့ကြည့်ပါ</div>`
+        : chatMessages.map(m => `<div class="chat-msg ${m.me ? 'me' : 'them'} ${m.encrypted ? 'encrypted' : ''}">${m.encrypted ? '🔒 ' : ''}${m.text}</div>`).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    /* =========================================================
+       SYNC / TAB
+       ========================================================= */
+    async function refreshPosts() {
+      showToast('🔄 Sync လုပ်နေသည်...');
+      try {
+        await cloudSyncPosts();
+        savedPosts = await cloudGetPosts();
+        showToast(`✅ Post ${savedPosts.length} ခု`);
+      } catch (e) {
+        showToast('❌ ' + e.message);
+        if (e.message.includes('Access denied')) logoutApp();
+      }
+      const active = document.querySelector('.nav-btn.active');
+      if (active) switchTab(active.dataset.key, active, true);
+    }
+
+    function filterPublic(q) {
+      const grid = document.getElementById('publicGrid');
+      if (!grid) return;
+      const term = q.toLowerCase();
+      const filtered = savedPosts.filter(p => (p.text || '').toLowerCase().includes(term));
+      grid.innerHTML = filtered.length === 0
+        ? `<div style="grid-column:1/-1; text-align:center; color:var(--muted); padding:30px; font-size:0.85rem;">🔍 Post မတွေ့ပါ</div>`
+        : renderPublicGrid(filtered);
+    }
+
+    function switchTab(key, btn, keepScroll = false) {
+      pageContainer.innerHTML = pages[key]();
+      if (!keepScroll) pageContainer.scrollTop = 0;
+      bindUploadEvents();
+      navBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const svg = btn.querySelector('svg').cloneNode(true);
+      bubbleIcon.innerHTML = svg.innerHTML;
+      bubbleLabel.textContent = btn.querySelector('span').textContent;
+      positionBubble(btn);
+      floatingBubble.classList.remove('pop');
+      void floatingBubble.offsetWidth;
+      floatingBubble.classList.add('pop');
+      if (navigator.vibrate) navigator.vibrate(20);
+    }
+
+    function switchToSetting() {
+      const btn = document.querySelector('.nav-btn[data-key="setting"]');
+      if (btn) switchTab('setting', btn);
+    }
+
+    function positionBubble(btn) {
+      const navWrap = document.querySelector('.bottom-nav-wrap');
+      const navRect = navWrap.getBoundingClientRect();
+      const btnRect = btn.getBoundingClientRect();
+      const centerX = btnRect.left - navRect.left + btnRect.width / 2;
+      floatingBubble.style.left = (centerX - 34) + 'px';
+      const svgW = 360;
+      const cx = centerX / (navRect.width / svgW);
+      const r = 40;
+      notchPath.setAttribute('d', `M 0 72 L 0 0 L ${cx - r - 8} 0 Q ${cx - r} 0 ${cx - r + 4} 8 A ${r} ${r} 0 0 1 ${cx + r - 4} 8 Q ${cx + r} 0 ${cx + r + 8} 0 L ${svgW} 0 L ${svgW} 72 Z`);
+    }
+
+    function toggleLike(el) { el.classList.toggle('liked'); if (navigator.vibrate) navigator.vibrate(20); }
+
+    navBtns.forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.key, btn)));
+
+    window.addEventListener('load', () => {
+      if (cloudConfig.accessCode) {
+        fetch(`${API_BASE}/verify`, { headers: { 'X-Access-Code': cloudConfig.accessCode } })
+          .then(r => r.json())
+          .then(data => {
+            if (data.ok) enterApp();
+            else { cloudConfig.accessCode = ''; saveCloudConfig(); }
+          })
+          .catch(() => {});
+      }
+    });
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2400);
+    }
+
+    /* =========================================================
+       ADMIN PANEL
+       ========================================================= */
+    function toggleAdminPanel() {
+      const panel = document.getElementById('adminPanel');
+      if (!panel) return;
+      const isOpen = panel.style.display !== 'none';
+      panel.style.display = isOpen ? 'none' : 'block';
+      document.getElementById('adminArrow').textContent = isOpen ? '›' : '⌄';
+    }
+
+    function saveAdminKey() {
+      const key = document.getElementById('adminKeyInput').value.trim();
+      if (!key) { showToast('⚠️ Admin Key ထည့်ပါ'); return; }
+      cloudConfig.adminKey = key;
+      saveCloudConfig();
+      showToast('💾 Admin Key Saved');
+    }
+
+    async function adminFetch(path, options = {}) {
+      const headers = { ...(options.headers || {}) };
+      headers['X-Admin-Key'] = cloudConfig.adminKey || '';
+      return fetch(`${API_BASE}${path}`, { ...options, headers });
+    }
+
+    async function generateCode() {
+  if (!cloudConfig.adminKey) { showToast('⚠️ Admin Key ထည့်ပါ'); return; }
+  const length = parseInt(document.getElementById('genLength').value) || 8;
+  const days = parseInt(document.getElementById('genDays').value) || 0;
+  const note = document.getElementById('genNote').value.trim();
+  const oneTime = document.getElementById('genOneTime')?.checked || false;
+
+  try {
+    const res = await adminFetch('/admin/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ length, days, note, oneTime })
+    });
+    const data = await res.json();
+    if (data.ok) {
+      showToast(`✅ Code: ${data.code}`);
+      document.getElementById('genNote').value = '';
+      loadAdminCodes();
+    } else {
+      showToast('❌ ' + (data.error || 'Error'));
+    }
+  } catch (e) { showToast('❌ ' + e.message); }
+}
+		
+    async function loadAdminCodes() {
+      if (!cloudConfig.adminKey) { showToast('⚠️ Admin Key ထည့်ပါ'); return; }
+      const list = document.getElementById('codesList');
+      list.innerHTML = `<div style="text-align:center; color:var(--muted); font-size:0.8rem; padding:20px;">⏳ Loading...</div>`;
+
+      try {
+        const res = await adminFetch('/admin/codes');
+        const data = await res.json();
+        if (!data.ok) {
+          list.innerHTML = `<div style="text-align:center; color:var(--danger); font-size:0.8rem; padding:20px;">❌ ${data.error}</div>`;
+          return;
+        }
+
+        if (data.codes.length === 0) {
+          list.innerHTML = `<div style="text-align:center; color:var(--muted); font-size:0.8rem; padding:20px;">📭 Code မရှိသေးပါ</div>`;
+          return;
+        }
+
+        list.innerHTML = data.codes.map(c => {
+          const expired = c.expiresAt && Date.now() > c.expiresAt;
+          const status = c.used ? '🔴 Used' : expired ? '⏰ Expired' : '🟢 Active';
+          const exp = c.expiresAt ? new Date(c.expiresAt).toLocaleDateString() : 'Never';
+          return `
+            <div class="post-card" style="padding:12px 14px; margin-bottom:8px;">
+              <div style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">
+                <div style="font-size:1.1rem; font-weight:800; letter-spacing:1px; color:var(--accent);">${c.code}</div>
+                <div style="margin-left:auto; font-size:0.68rem; font-weight:700; color:${c.used || expired ? 'var(--danger)' : 'var(--ok)'};">${status}</div>
+              </div>
+              <div style="font-size:0.72rem; color:var(--muted); margin-bottom:6px;">
+                ${c.oneTime ? '🔸 One-time' : '🔹 Reusable'} • Expires: ${exp}${c.note ? ' • ' + c.note : ''}
+              </div>
+              <button onclick="deleteCode('${c.code}')" style="width:100%; padding:8px; border-radius:10px; border:1px solid var(--danger); background:#fff; color:var(--danger); font-weight:700; font-size:0.78rem; cursor:pointer;">🗑 Delete</button>
+            </div>
+          `;
+        }).join('');
+      } catch (e) {
+        list.innerHTML = `<div style="text-align:center; color:var(--danger); font-size:0.8rem; padding:20px;">❌ ${e.message}</div>`;
+      }
+    }
+
+    async function deleteCode(code) {
+      if (!confirm(`Code "${code}" ကို ဖျက်မှာလား?`)) return;
+      try {
+        const res = await adminFetch(`/admin/delete/${encodeURIComponent(code)}`, { method: 'DELETE' });
+        const data = await res.json();
+        if (data.ok) { showToast('🗑 Deleted'); loadAdminCodes(); }
+        else { showToast('❌ ' + (data.error || 'Error')); }
+      } catch (e) { showToast('❌ ' + e.message); }
+    }
+  </script>
+</body>
+</html>
